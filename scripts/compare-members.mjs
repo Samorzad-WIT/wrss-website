@@ -29,8 +29,6 @@ function parseMembersFromWebsite(html) {
   // Split by person-box
   const chunks = html.split(/<div[^>]*class="[^"]*person-box[^"]*"[^>]*>/i)
 
-  let idCounter = 1
-
   for (let i = 1; i < chunks.length; i++) {
     const chunk = chunks[i]
 
@@ -42,17 +40,19 @@ function parseMembersFromWebsite(html) {
 
     if (!firstName && !lastName) continue
 
-    members.push(`${firstName} ${lastName}`.trim())
-
-    idCounter++
+    members.push(`${firstName} ${lastName}`.replace(/\s+/g, ' ').trim())
   }
 
   return members
 }
 
 function getMembersFromFile(file) {
-  if (fs.existsSync(file)){
-    const members = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean)
+  if (file && fs.existsSync(file)) {
+    const members = fs
+      .readFileSync(file, 'utf8')
+      .split(/\r?\n/)
+      .map((line) => line.replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
 
     return members
   } else {
